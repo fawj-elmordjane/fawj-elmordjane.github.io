@@ -202,7 +202,7 @@ let WT=0;function warm(){const id=++WT,near=[],now=spread?[p&~1,p|1]:[p];for(con
   (async()=>{await go(now);for(let a=0;a<near.length;a+=2){if(id!=WT)return;await go(near.slice(a,a+2))}
   // بعد أن يهدأ التحميل تُستبدل النسخة الخفيفة للصفحة المعروضة بالكاملة
   for(const n of now){if(id!=WT||!(n>=1&&n<=N)||!im[n].src.includes('/s/'))continue;const i=new Image();i.alt='';i.draggable=false;i.src=`p/${n}.webp`;await i.decode().catch(()=>{});if(id!=WT||!i.naturalWidth)return;im[n]=i;document.querySelectorAll(`.base[data-n="${n}"] img`).forEach(e=>e.replaceWith(i.cloneNode()))}})()}
-function ui(){const s=S.filter(x=>x[0]<=p).pop();$('wh').innerHTML=`${s[1]}<small>صفحة ${p} من ${N}</small>`;$('rg').value=p;$('rg').setAttribute('aria-valuetext',`صفحة ${p}، ${s[1]}`);$('sp').style.right=(p-1)/(N-1)*100+'%';
+function ui(){const s=S.filter(x=>x[0]<=p).pop();$('wh').innerHTML=`${s[1]}<small>صفحة ${p} من ${N}</small>`;$('bs').textContent=p>=N-2?'انضمّ إلينا':'الرسالة السرية';$('rg').value=p;$('rg').setAttribute('aria-valuetext',`صفحة ${p}، ${s[1]}`);$('sp').style.right=(p-1)/(N-1)*100+'%';
   try{history.replaceState(null,'','#p='+p)}catch(e){}world();
   const seen=spread?pair(p):[p],g=G.findIndex(x=>seen.includes(x));if(g>=0&&!store.ok&&!drag){if(!store.g.includes(g)){store.g.push(g);save()}toast(`<b>هنا إشارة سرية!</b> رقم ${g+1} من 8`)}else $('sig').classList.remove('on');sigs()}
 // العالم الورقي: نهار البحر، ثم الغروب، ثم نار السمر
@@ -255,7 +255,7 @@ function trail(){const W=$('tr').clientWidth;let s='';S.forEach(([n,,c])=>{s+=`<
 document.querySelectorAll('dialog').forEach(d=>{d.querySelector('.x').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target==d)d.close()})});
 $('st').innerHTML=S.map(([n,t,c])=>`<li><button data-p="${n}"><i class="${n==12?'y':''}" style="--c:${c}">${n}</i>${t}</button></li>`).join('');
 $('st').onclick=e=>{const b=e.target.closest('button');if(b){$('dm').close();show(+b.dataset.p)}};
-$('bm').onclick=()=>$('dm').showModal();$('bs').onclick=()=>{$('ds').showModal();if(store.ok)card()};
+$('bm').onclick=()=>$('dm').showModal();$('bs').onclick=()=>{if(p>=N-2){location.href='https://fawj-elmordjane.github.io/inscription/';return}$('ds').showModal();if(store.ok)card()};
 function sigs(){$('sg').innerHTML=G.map((n,i)=>`<button data-p="${n}" class="${store.g.includes(i)?'got':''}" aria-label="الإشارة ${i+1}، صفحة ${n}${store.g.includes(i)?'، وجدتها':''}">${i+1}</button>`).join('');$('ds').classList.toggle('solved',!!store.ok)}
 $('sg').onclick=e=>{const b=e.target.closest('button');if(b){$('ds').close();show(+b.dataset.p)}};
 $('ky').onclick=()=>{$('ds').close();show(77)};
