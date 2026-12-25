@@ -11,6 +11,8 @@
 <meta property="og:title" content="مجلة المرجان: من يفكّ الرسالة السرية؟">
 <meta property="og:description" content="أشعِل الشرارة وافتح المجلة: 44 نشاطًا كشفيًا في سنة واحدة.">
 <meta property="og:image" content="https://fawj-elmordjane.github.io/og.jpg">
+<link rel="preload" as="image" href="intro-v.jpg" media="(orientation:portrait)" fetchpriority="high"><link rel="preload" as="image" href="intro-h.jpg" media="(orientation:landscape)" fetchpriority="high">
+<script src="mini.js" async></script>
 <link rel="icon" href="logo.png">
 <style>
 @font-face{font-family:Alex;src:url(f.woff) format("woff");font-weight:100 900;font-display:swap}
@@ -113,6 +115,8 @@ form .b{height:52px;background:var(--purple);color:#fff}
 @media(min-width:431px){.row .share svg{display:none}}
 @media(max-height:480px){.dock{padding-block:4px calc(4px + env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;align-items:center;gap:14px}.row{margin:0}.where{display:none}.gate .txt{padding-top:40px}.gate .txt p{margin:2px auto 8px}.gate h1{font-size:30px}.fire{min-height:48px}.skip{margin-top:2px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.gate{background:var(--night) url(data:image/webp;base64,UklGRt4AAABXRUJQVlA4INIAAAAQBgCdASoeADUAPtVaokyoJSMiMAwBABqJQBf9i78lB116BEV+eyjIsuEshinVAcKX0HHZIwQvfeAA/vdmIVXBeub8Az57t2W+BJWrN0bv2qyvelHKory4PZ2RQYKocsXcuW37/kt9xXZEIcOWCmyrK1qJoqTieNThqlcrr7+EPzvaNviS/vpuM0lTJHZQxNOcrTxYRoY7wT/DF4I/+iRkesHP3H0BjwxbMy9QsyzzdXaaPRJmuQ4TqGZRjKmCOpqjzjyoa8fsd7FYcVs0WfU0AAA=) center/cover}
+@media(orientation:landscape){.gate{background-image:url(data:image/webp;base64,UklGRtYAAABXRUJQVlA4IMoAAADwBQCdASowABsAPt1kqU+opSOiKrgKARAbiWIAsRvmBh6VPgJpfDxNQwJ/4jbCvBL09GvYyVjUgAD++Ch/yfnlr/4kyEg+XqCd0HdnfNA2JiiVljqSq5GxtpzjmYhUWA/omcd6ALA2nHUMm2KGLoFbuvhHpVn0iIPd/4Q2UpaSj84xjcLN86JO2JK3ge/r77l+gDbJ6xlbmEiYPKS+5mV9J7lFS6YBJdSEYQELQACsMV2OEpkA8TSPJgnY2pqKMXx/9pByS7aqkAAA)}}
 .gate:not(.play) #vi{visibility:hidden}
 </style>
 </head>
@@ -154,7 +158,7 @@ form .b{height:52px;background:var(--purple);color:#fff}
   <div class="win"><p>أحسنت! فككتَ الرسالة:</p><strong>كُن مستعدًا!</strong><p>هذه بطاقتك. لا تكشف السر، أرسلها وتحدَّ أصدقاءك.</p><canvas class="card" id="cv" width="1080" height="1350" role="img" aria-label="بطاقة التحدي"></canvas><input id="nm" maxlength="22" autocomplete="off" aria-label="اسمك على البطاقة" placeholder="اكتب اسمك على البطاقة"><p class="n">اسمك يبقى في هاتفك، ولا يصل إلينا.</p><button class="b gold" id="wi">أرسل التحدي</button></div></div>
 </dialog>
 
-<div class="gate" id="gate"><img id="po" alt=""><video id="vi" playsinline preload="none"></video>
+<div class="gate" id="gate"><img id="po" alt="" fetchpriority="high"><video id="vi" playsinline preload="none"></video>
   <div class="txt"><h1>مجلة المرجان</h1><p>سنة كشفية كاملة من حياة فوج المرجان البحري، قديل. ورسالة سرية بين الصفحات.</p>
   <button class="fire" id="go">أشعِل الشرارة</button><button class="skip" id="sk">افتح المجلة مباشرة</button></div>
   <button class="b over" id="ov">تخطَّ المشهد</button></div>
@@ -173,8 +177,11 @@ const fx=new Audio('flip.mp3');fx.volume=.45;fx.preload='auto';
 const clamp=x=>Math.max(1,Math.min(N,x));
 // عناصر الصفحات تُحفظ حتى لا تومض عند التقليب
 const im={};
-function img(n){if(!im[n]){const i=new Image();i.src=`p/${n}.webp`;i.alt='';i.decoding='async';i.draggable=false;im[n]=i}return im[n]}
-function face(n,cls){const d=document.createElement('div');d.className='pg '+cls;if(n>=1&&n<=N){d.style.backgroundImage=`url(t/${n}.webp)`;const i=img(n).cloneNode();d.append(i);d.setAttribute('role','img');d.setAttribute('aria-label','صفحة '+n)}else d.style.visibility='hidden';return d}
+// الشبكة الضعيفة: الصفحة أولًا، ثم الزينة
+const CN=navigator.connection;let slowed=false;const slow=()=>slowed||!!CN&&(CN.saveData||CN.downlink<1.5||/2g|3g/.test(CN.effectiveType));
+const ph=n=>window.MINI?`,url(${MINI[n]})`:'';
+function img(n){if(!im[n]){const i=new Image();i.fetchPriority='high';i.src=`p/${n}.webp`;i.alt='';i.decoding='async';i.draggable=false;const t=performance.now();i.addEventListener('load',()=>{const d=performance.now()-t;if(d>1400)slowed=true;else if(d<500)slowed=false},{once:true});im[n]=i}return im[n]}
+function face(n,cls){const d=document.createElement('div');d.className='pg '+cls;if(n>=1&&n<=N){d.style.backgroundImage=`url(t/${n}.webp)${ph(n)}`;const i=img(n).cloneNode();d.append(i);d.setAttribute('role','img');d.setAttribute('aria-label','صفحة '+n)}else d.style.visibility='hidden';return d}
 const pair=q=>q%2?[q-1,q]:[q,q+1]; // [يمين، يسار]
 function size(){const r=$('stage').getBoundingClientRect(),W=r.width,H=r.height;spread=W/H>1.12;h=Math.min(H-(H<420?14:34),(W-(spread?40:22))/(spread?2:1)/AR);if(!spread)h=Math.max(Math.min(h,H-128),h*.87);w=h*AR;
   const fr=H-h,top=spread||fr<60?fr/2:fr-14;book.style.top=(top+h/2)+'px';$('wd').classList.toggle('tall',!spread);
@@ -182,26 +189,29 @@ function size(){const r=$('stage').getBoundingClientRect(),W=r.width,H=r.height;
   [0,1].forEach(i=>{$('d'+i).style.cssText=`width:${D}px;top:${y}px;${i?'right':'left'}:${spread?Math.min(0,gap+4-D):0}px;${D<62||(!spread&&!i)?'display:none':''}`});
   // موضع النار داخل الصورة
   if(spread){const k=Math.max(W/1600,H/900);glow=[W/2+(.905-.5)*1600*k,.70*900*k-(900*k-H)*.72]}else glow=[W*0.520,W*.62*0.337];
-  const m=spread?'l':'b';if(sky!=m){sky=m;['day','eve','night'].forEach((n,i)=>{const e=$('k'+i);e.pause();e.removeAttribute('src');e.poster=`w/${m}-${n}.webp`;e.load()});if(opened)live()}}
+  const m=spread?'l':'b';if(sky!=m){sky=m;['day','eve','night'].forEach((n,i)=>{const e=$('k'+i);e.pause();e.removeAttribute('src');e.load();const f=()=>{if(sky==m)e.poster=`w/${m}-${n}.webp`};i==LAY()?f():setTimeout(f,opened?600:3500)});if(opened)live()}}
 function base(q){const b=$('book');b.className='book'+(spread?' spread':'');b.replaceChildren();b.style.width=(spread?2*w:w)+'px';b.style.height=h+'px';b.style.margin=`${-h/2}px 0 0 ${-(spread?w:w/2)}px`;
   const put=(n,c)=>{const f=face(n,c+' base');f.style.width=w+'px';f.style.height=h+'px';b.append(f)};
   if(spread){const[a,c]=pair(q);put(a,'R');put(c,'L')}else put(q,'L');
   const t=(n,c)=>{if(n<1)return;const e=document.createElement('div');e.className='edge';e.style.width=n+'px';e.style[c]=-n+'px';b.append(e)};t(q<N?Math.ceil((N-q)/14):0,'left');if(spread)t(q>1?Math.ceil(q/14):0,'right')}
 function shift(q){book.style.translate=spread?(q==1?w/2+'px 0':q==N?-w/2+'px 0':'0 0'):'0 0'}
 function step(d){if(!spread)return clamp(p+d);const[a]=pair(p),t=a+2*d;return t<0?p:t==0?1:t>N?p:t}
-function warm(){const c=[];for(let k=-2;k<=4;k++)c.push(p+k);c.forEach(n=>n>=1&&n<=N&&img(n));for(const k in im)if(Math.abs(k-p)>12)delete im[k]}
+// الصفحة المعروضة أولًا، وجاراتها بعد وصولها، ويُلغى تحميل ما ابتعد عنه القارئ
+let WT=0;function warm(){const id=++WT,near=[],now=spread?[p&~1,p|1]:[p];for(const k in im)if(Math.abs(k-p)>(im[k].complete?12:4)){if(!im[k].complete)im[k].src='data:,';delete im[k]}
+  for(const k of[1,-1,2,3,4,-2])near.push(p+k);const go=l=>Promise.all(l.filter(n=>n>=1&&n<=N).map(n=>{const i=img(n);return i.complete?0:new Promise(f=>{i.addEventListener('load',f,{once:true});i.addEventListener('error',f,{once:true})})}));
+  (async()=>{await go(now);for(let a=0;a<near.length;a+=2){if(id!=WT)return;await go(near.slice(a,a+2))}})()}
 function ui(){const s=S.filter(x=>x[0]<=p).pop();$('wh').innerHTML=`${s[1]}<small>صفحة ${p} من ${N}</small>`;$('rg').value=p;$('rg').setAttribute('aria-valuetext',`صفحة ${p}، ${s[1]}`);$('sp').style.right=(p-1)/(N-1)*100+'%';
   try{history.replaceState(null,'','#p='+p)}catch(e){}world();
   const seen=spread?pair(p):[p],g=G.findIndex(x=>seen.includes(x));if(g>=0&&!store.ok){if(!store.g.includes(g)){store.g.push(g);save()}toast(`<b>هنا إشارة سرية!</b> رقم ${g+1} من 8`)}else $('sig').classList.remove('on');sigs()}
 // العالم الورقي: نهار البحر، ثم الغروب، ثم نار السمر
 const LAY=()=>p>=48?2:p>=26?1:0;
 // يتحرّك المشهد الظاهر وحده، والبقية صورة ساكنة لا تستهلك الهاتف
-function live(){const i=LAY();[0,1,2].forEach(j=>{const e=$('k'+j);clearTimeout(e.t);if(j==i&&!still&&!document.hidden){if(!e.src)e.src=`w/${sky}-${['day','eve','night'][j]}.mp4`;e.play().catch(()=>{})}else e.t=setTimeout(()=>e.pause(),1500)});amb()}
+function live(){const i=LAY();[0,1,2].forEach(j=>{const e=$('k'+j);clearTimeout(e.t);if(j==i&&!still&&!document.hidden){e.poster=`w/${sky}-${['day','eve','night'][j]}.webp`;const go=()=>{if(j!=LAY()||slow())return;if(!e.src)e.src=`w/${sky}-${['day','eve','night'][j]}.mp4`;e.play().catch(()=>{})};const c=img(p);c.complete?go():c.addEventListener('load',go,{once:true})}else e.t=setTimeout(()=>e.pause(),1500)});amb()}
 // صوت المكان: موج نهارًا ونار ليلًا، مزج بلا قطع عبر WebAudio
 let AC,GN;async function amb(){if(still||!opened)return;const on=snd&&!document.hidden,i=LAY();
-  if(!AC){if(!on)return;try{AC=new(window.AudioContext||webkitAudioContext)()}catch(e){return}GN=['sea','fire'].map(n=>{const g=AC.createGain();g.gain.value=0;g.connect(AC.destination);fetch(n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.1;s.loopEnd=Math.min(b.duration,16.1);s.connect(g);s.start(0,.1)}).catch(()=>{});return g})}
+  if(!AC){if(!on)return;const c=img(p);if(!c.complete){c.addEventListener('load',amb,{once:true});return}try{AC=new(window.AudioContext||webkitAudioContext)()}catch(e){return}GN=['sea','fire'].map(n=>{const g=AC.createGain();g.gain.value=0;g.connect(AC.destination);g.f=()=>{g.f=0;fetch(n+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(b=>{const s=AC.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.1;s.loopEnd=Math.min(b.duration,16.1);s.connect(g);s.start(0,.1)}).catch(()=>{})};return g})}
   if(AC.state=='suspended'&&on)AC.resume().catch(()=>{});
-  [[.55,.3,.12],[0,.4,.75]].forEach((v,k)=>GN[k].gain.setTargetAtTime(on?v[i]:0,AC.currentTime,on?.9:.12))}
+  [[.55,.3,.12],[0,.4,.75]].forEach((v,k)=>{if(on&&v[i]&&GN[k].f)GN[k].f();GN[k].gain.setTargetAtTime(on?v[i]:0,AC.currentTime,on?.9:.12)})}
 document.addEventListener('visibilitychange',()=>{if(opened)live()});addEventListener('pointerdown',()=>{if(AC&&AC.state=='suspended')amb()});
 function world(){const i=LAY(),c=$('wd').classList;c.toggle('eve',i==1);c.toggle('night',i==2);$('k1').classList.toggle('on',i>=1);$('k2').classList.toggle('on',i==2);const g=$('gl');g.style.left=glow[0]+'px';g.style.top=glow[1]+'px';g.classList.toggle('on',i==2);if(opened)live()}
 let tt;function toast(x){$('sig').innerHTML=x;$('sig').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('sig').classList.remove('on'),3800)}
@@ -215,7 +225,7 @@ function lift(d){const q=step(d);if(q==p||busy)return null;const o=p,b=book;let 
   const lf=document.createElement('div');lf.className='leaf';lf.style.cssText=`width:${w}px;height:${h}px`;const sw=w/K,S=[];let par=lf;
   for(let k=0;k<K;k++){const e=document.createElement('div');e.className='st';e.style.cssText=`width:${sw}px;height:${h}px;left:${k?-sw:w-sw}px`;
     const f=document.createElement('i'),g=document.createElement('i');g.className='k';
-    for(const[x,n,px]of[[f,fr,-(w-(k+1)*sw)],[g,bk,-k*sw]])if(n){x.style.backgroundImage=`url(p/${n}.webp),url(t/${n}.webp)`;x.style.backgroundSize=`${w}px ${h}px`;x.style.backgroundPosition=px+'px 0'}else x.className+=' p';
+    for(const[x,n,px]of[[f,fr,-(w-(k+1)*sw)],[g,bk,-k*sw]])if(n){x.style.backgroundImage=`url(p/${n}.webp),url(t/${n}.webp)${ph(n)}`;x.style.backgroundSize=`${w}px ${h}px`;x.style.backgroundPosition=px+'px 0'}else x.className+=' p';
     e.append(f,g);par.append(e);par=e;S.push(e)}
   b.append(lf);
   return{q,d,lf,a:d>0?0:1,set(a){this.a=a;const T=(spread?180:128)*a,B=Math.min(46*Math.sin(Math.PI*a),T,180-T);
@@ -270,10 +280,12 @@ function qi(){$('bq').setAttribute('aria-pressed',snd);$('bq').innerHTML='<svg v
 $('bq').onclick=()=>{snd=!snd;qi();amb()};qi();
 // مشهد الشرارة
 const gate=$('gate'),vi=$('vi'),tall=innerHeight>innerWidth;$('po').src=`intro-${tall?'v':'h'}.jpg`;
-function open_(){if(gate.classList.contains('off'))return;gate.classList.add('off');vi.pause();opened=true;live();setTimeout(()=>gate.remove(),800);setTimeout(()=>{if(p==1)toast(spread?'اضغط يسار المجلة لتقلب الصفحة':'اسحب الصفحة إلى اليمين لتقلبها. ولترى الصفحتين معًا، أدر هاتفك')},900)}
+function open_(){if(gate.classList.contains('off'))return;gate.classList.add('off');vi.pause();opened=true;live();setTimeout(()=>{vi.onerror=null;vi.removeAttribute('src');vi.load();gate.remove()},800);setTimeout(()=>{if(p==1)toast(spread?'اضغط يسار المجلة لتقلب الصفحة':'اسحب الصفحة إلى اليمين لتقلبها. ولترى الصفحتين معًا، أدر هاتفك')},900)}
 $('sk').onclick=$('ov').onclick=open_;
-if(!still&&!location.hash.slice(1).replace('p=1','')){vi.preload='auto';vi.src=`intro-${tall?'v':'h'}.mp4`}else vi.src=`intro-${tall?'v':'h'}.mp4`;
-$('go').onclick=()=>{if(still)return open_();gate.classList.add('play');vi.play().catch(open_);let c=0,last=-1;const k=setInterval(()=>{if(gate.classList.contains('off'))return clearInterval(k);if(vi.currentTime==last){if(++c>16){clearInterval(k);open_()}}else c=0;last=vi.currentTime},500)};
+const T0=performance.now();let set=0;const intro=pre=>{if(set)return;set=1;vi.preload=pre?'auto':'none';vi.src=`intro-${tall?'v':'h'}${slow()?'-s':''}.mp4`};
+// الفيديو ينتظر صورة البداية؛ وإن تأخرت فالشبكة ضعيفة ونأخذ النسخة الخفيفة
+if(!still&&!location.hash.slice(1).replace('p=1','')){const g=()=>{if(performance.now()>2600)slowed=true;intro(true)};$('po').complete?g():$('po').addEventListener('load',g,{once:true})}
+$('go').onclick=()=>{if(still)return open_();slowed=slowed||!$('po').complete;intro(true);gate.classList.add('play');vi.play().catch(open_);let c=0,last=-1;const k=setInterval(()=>{if(gate.classList.contains('off'))return clearInterval(k);if(vi.currentTime==last){if(++c>16){clearInterval(k);open_()}}else c=0;last=vi.currentTime},500)};
 vi.onended=vi.onerror=()=>{if(gate.classList.contains('play'))open_()};
 const m=/p=(\d+)/.exec(location.hash);show(m?+m[1]:1);trail();if(m&&+m[1]>1)gate.remove(),gate.classList.add('off');if(gate.classList.contains('off')){opened=true;live()}
 </script>
